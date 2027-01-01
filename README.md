@@ -146,3 +146,9 @@ Do not commit real process names, device identifiers, tokens or personal data.
 Examples use reserved documentation addresses (`192.0.2.x`) and placeholder
 target names such as `com.example.app`. There are no credentials in this
 project.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — module layers, attach
+  lifecycle and testing strategy
+- [CHANGELOG.md](CHANGELOG.md) — changes in this fork
