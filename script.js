@@ -11,6 +11,8 @@
  * pure helpers and --dry-run work with a plain Node.js installation.
  */
 
+const PACKAGE_VERSION = require('./package.json').version;
+
 const DEFAULT_OPTIONS = Object.freeze({
   target: 'my_executable',
   redirectAddress: '0x7f000001', // 127.0.0.1
@@ -154,6 +156,7 @@ function formatUsage() {
     '  --length <n>       Read length to match (default: 32)',
     '  --bytes <list>     Replacement bytes, e.g. 1,2,3 (default: 1,2,3,4,5)',
     '  --dry-run          Print the generated Frida script without attaching',
+    '  -v, --version      Print the package version',
     '  -h, --help         Show this help',
     '',
     'The "frida" package is required only when attaching.',
@@ -164,6 +167,7 @@ function parseArgs(argv = []) {
   const options = { ...DEFAULT_OPTIONS };
   let dryRun = false;
   let help = false;
+  let version = false;
 
   const readValue = (index, argument) => {
     if (index >= argv.length) {
@@ -176,6 +180,8 @@ function parseArgs(argv = []) {
     const argument = argv[index];
     if (argument === '-h' || argument === '--help') {
       help = true;
+    } else if (argument === '-v' || argument === '--version') {
+      version = true;
     } else if (argument === '--dry-run') {
       dryRun = true;
     } else if (argument === '--target') {
@@ -201,7 +207,7 @@ function parseArgs(argv = []) {
     }
   }
 
-  return { options: normalizeOptions(options), dryRun, help };
+  return { options: normalizeOptions(options), dryRun, help, version };
 }
 
 function loadFrida(deps = {}) {
@@ -261,6 +267,10 @@ async function main(argv = [], deps = {}) {
     log(formatUsage());
     return 0;
   }
+  if (parsed.version) {
+    log(PACKAGE_VERSION);
+    return 0;
+  }
   if (parsed.dryRun) {
     log(buildScript(parsed.options));
     return 0;
@@ -290,6 +300,7 @@ if (require.main === module) {
 
 module.exports = {
   DEFAULT_OPTIONS,
+  PACKAGE_VERSION,
   UsageError,
   parseRedirect,
   parseReplacementBytes,

@@ -66,6 +66,7 @@ Every option:
 | `--length <n>` | `32` | Observed `read` length that triggers the buffer overwrite (1–65535) |
 | `--bytes <list>` | `1,2,3,4,5` | Replacement bytes, comma/space separated, each 0–255 |
 | `--dry-run` | off | Print the generated script and exit |
+| `-v`, `--version` | — | Print the package version |
 | `-h`, `--help` | — | Print usage |
 
 Both `--flag value` and `--flag=value` forms are accepted. Invalid options,

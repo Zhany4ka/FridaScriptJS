@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 
 const {
   DEFAULT_OPTIONS,
+  PACKAGE_VERSION,
   UsageError,
   buildScript,
   formatUsage,
@@ -131,9 +132,22 @@ test('parseArgs recognises help flags', () => {
   assert.equal(parseArgs(['--help']).help, true);
 });
 
+test('parseArgs recognises version flags', () => {
+  assert.equal(parseArgs(['-v']).version, true);
+  assert.equal(parseArgs(['--version']).version, true);
+  assert.equal(parseArgs([]).version, false);
+});
+
 test('formatUsage mentions options, defaults and dry-run', () => {
   const usage = formatUsage();
-  for (const token of ['--target', '--redirect', '--length', '--bytes', '--dry-run']) {
+  for (const token of [
+    '--target',
+    '--redirect',
+    '--length',
+    '--bytes',
+    '--dry-run',
+    '--version',
+  ]) {
     assert.ok(usage.includes(token), `usage should mention ${token}`);
   }
 });
@@ -230,6 +244,17 @@ test('main prints help and succeeds', async () => {
   });
   assert.equal(code, 0);
   assert.match(lines.join('\n'), /Usage: node script\.js/);
+});
+
+test('main prints the package version and succeeds', async () => {
+  const lines = [];
+  const code = await main(['--version'], {
+    log: (line) => lines.push(line),
+    error: (line) => lines.push(`ERR:${line}`),
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(lines, [PACKAGE_VERSION]);
+  assert.equal(PACKAGE_VERSION, require('../package.json').version);
 });
 
 test('main reports usage errors with exit code 2', async () => {
