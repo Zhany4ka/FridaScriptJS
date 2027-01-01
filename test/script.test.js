@@ -71,6 +71,16 @@ test('buildScript starts from documented defaults', () => {
   assert.match(source, /\[1, 2, 3, 4, 5\]/);
 });
 
+test('buildScript always emits syntactically valid JavaScript', () => {
+  for (const options of [
+    {},
+    { redirectAddress: '192.0.2.10', observedLength: 16, replacementBytes: [9, 8, 7] },
+    { observedLength: 1, replacementBytes: [255] },
+  ]) {
+    assert.doesNotThrow(() => new Function(buildScript(options)));
+  }
+});
+
 test('normalizeOptions rejects unsafe or nonsensical values', () => {
   for (const overrides of [
     { target: '' },
@@ -224,6 +234,13 @@ test('run detaches the session when loading fails', async () => {
   const frida = makeFakeFrida({ loadError: new Error('load failed') });
   await assert.rejects(() => run({}, { frida }), /load failed/);
   assert.deepEqual(frida.calls.at(-1), ['detach']);
+});
+
+test('run validates options before contacting frida', async () => {
+  const frida = makeFakeFrida();
+  await assert.rejects(() => run({ observedLength: 0 }, { frida }), UsageError);
+  await assert.rejects(() => run({ target: '' }, { frida }), UsageError);
+  assert.deepEqual(frida.calls, []);
 });
 
 test('main dry-run prints the script without loading frida', async () => {
